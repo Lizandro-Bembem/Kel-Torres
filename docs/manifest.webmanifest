@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Kel Torres · Vereador de Salvador",
+  "short_name": "Kel Torres",
+  "description": "Kel Torres, vereador de Salvador (20ª Legislatura, 2025–2028). Filho do Recôncavo Baiano, empresário e líder comunitário em Cajazeiras.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a1d4f",
+  "theme_color": "#0a1d4f",
+  "categories": ["government", "news", "social"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Guia Anti-Feminicídio", "short_name": "Guia", "url": "./#causa", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Contato do gabinete", "short_name": "Contato", "url": "./#contato", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

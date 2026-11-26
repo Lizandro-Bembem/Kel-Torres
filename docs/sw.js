@@ -1,0 +1,108 @@
+/* Service worker – Kel Torres
+   Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
+const VERSION = 'v1';
+const CACHE = `kel-torres-${VERSION}`;
+const FONT_CACHE = 'kel-torres-fonts';
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './styles.css',
+  './script.js',
+  './manifest.webmanifest',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/favicon-32.png',
+  './assets/img/kel-torres.jpg',
+  './assets/docs/guia-homem-anti-feminicidio-kel-torres.pdf'
+];
+
+// Mesma URL usada no <link> do index.html
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap';
+
+// Guarda o CSS das fontes e os arquivos .woff2 para o site abrir offline já na 1ª visita.
+// Falhas aqui não impedem a instalação (o site usa fontes do sistema como reserva).
+async function precacheFonts() {
+  try {
+    const cache = await caches.open(FONT_CACHE);
+    const res = await fetch(FONT_CSS, { mode: 'cors' });
+    if (!res.ok) return;
+    const css = await res.clone().text();
+    await cache.put(FONT_CSS, res);
+    const urls = [...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map((m) => m[1]);
+    await Promise.all([...new Set(urls)].map((u) =>
+      fetch(u, { mode: 'cors' }).then((r) => r.ok && cache.put(u, r)).catch(() => {})
+    ));
+  } catch (_) { /* sem rede: ignora */ }
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(precacheFonts)
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith('kel-torres-') && k !== CACHE && k !== FONT_CACHE)
+            .map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Google Fonts: cache-first (arquivos versionados pela própria URL)
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
+
+  // Páginas: rede primeiro (conteúdo sempre atualizado), cache como reserva offline
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || Response.error()))
+    );
+    return;
+  }
+
+  // Demais arquivos: stale-while-revalidate
+  event.respondWith(
+    caches.open(CACHE).then((cache) =>
+      cache.match(req).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => hit || Response.error());
+        return hit || net;
+      })
+    )
+  );
+});
