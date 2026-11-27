@@ -44,6 +44,70 @@
     });
   }
 
+  // Vídeo de fundo: pausado se o usuário pede menos movimento; só toca quando visível
+  const bgVideos = [...document.querySelectorAll('.card__video')];
+  bgVideos.forEach((v) => {
+    v.muted = true;
+    if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); }
+  });
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const safePlay = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (fsElement() === e.target || e.target.dataset.fs) return; // em tela cheia: não mexe
+        if (e.isIntersecting) safePlay(e.target);
+        else e.target.pause();
+      });
+    }, { threshold: 0.15 });
+    bgVideos.forEach((v) => vio.observe(v));
+  }
+
+  // Clique no card: abre o vídeo em tela cheia, do início, com áudio e controles
+  const backToBackground = (v) => {
+    delete v.dataset.fs;
+    v.controls = false;
+    v.muted = true;
+    v.loop = true;
+    if (reduceMotion) v.pause(); else safePlay(v);
+  };
+  const openFullscreen = (v) => {
+    v.dataset.fs = '1';
+    v.muted = false;
+    v.loop = false;
+    v.controls = true;
+    v.currentTime = 0;
+    safePlay(v); // dentro do clique: o navegador permite som
+    if (v.requestFullscreen) {
+      v.requestFullscreen().catch(() => { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
+    } else if (v.webkitRequestFullscreen) {
+      v.webkitRequestFullscreen();
+    } else if (v.webkitEnterFullscreen) {
+      v.webkitEnterFullscreen(); // iPhone
+    }
+  };
+  bgVideos.forEach((v) => {
+    const card = v.closest('.card--video');
+    if (!card) return;
+    card.addEventListener('click', () => { if (!v.dataset.fs) openFullscreen(v); });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFullscreen(v); }
+    });
+    v.addEventListener('webkitendfullscreen', () => backToBackground(v)); // saiu da tela cheia no iPhone
+    v.addEventListener('ended', () => {
+      if (!v.dataset.fs) return;
+      if (fsElement() === v) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (v.webkitExitFullscreen) v.webkitExitFullscreen();
+      backToBackground(v);
+    });
+  });
+  const onFsChange = () => {
+    bgVideos.forEach((v) => { if (v.dataset.fs && fsElement() !== v) backToBackground(v); });
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
   // Sem IntersectionObserver: mostra tudo e encerra
   if (!('IntersectionObserver' in window)) {
     root.classList.add('no-io');

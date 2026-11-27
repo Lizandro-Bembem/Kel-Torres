@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 
@@ -61,6 +61,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Vídeos e requisições parciais (Range) vão direto para a rede:
+  // o Safari/iOS não reproduz vídeo servido inteiro a partir do cache.
+  if (req.headers.has('range') || req.destination === 'video' || url.pathname.endsWith('.mp4')) return;
 
   // Google Fonts: cache-first (arquivos versionados pela própria URL)
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {

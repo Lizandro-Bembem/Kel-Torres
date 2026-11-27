@@ -20,7 +20,7 @@
   <meta property="og:description" content="Filho do Recôncavo Baiano, líder comunitário em Cajazeiras e vereador de Salvador. Sozinho ninguém pode.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lizandro-bembem.github.io/Kel-Torres/">
-  <meta property="og:image" content="https://lizandro-bembem.github.io/Kel-Torres/assets/icons/icon-512.png">
+  <meta property="og:image" content="https://lizandro-bembem.github.io/Kel-Torres/assets/img/kel-torres.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd21f'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial' font-weight='900' font-size='28' text-anchor='middle' fill='%230a1d4f'%3EKT%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +80,7 @@
 
         <div class="hero__media reveal" style="--d:.15s">
           <figure class="portrait">
-            <img src="assets/img/kel-torres.jpg" alt="Retrato do vereador Kel Torres"
+            <img src="assets/img/kel-torres.jpg" alt="Retrato do vereador Kel Torres" width="900" height="1600" fetchpriority="high"
                  onerror="this.remove(); document.querySelector('.portrait').classList.add('portrait--empty')">
             <div class="portrait__fallback" aria-hidden="true">
               <span>KT</span>
@@ -236,7 +236,17 @@
         </div>
 
         <div class="cards">
-          <article class="card card--feature reveal">
+          <article class="card card--feature card--video reveal" role="button" tabindex="0"
+                   aria-label="Assistir ao vídeo sobre a UPA em Cajazeiras em tela cheia, com áudio">
+            <video class="card__video" autoplay muted loop playsinline preload="metadata"
+                   poster="assets/video/upa-cajazeiras-poster.jpg" tabindex="-1"
+                   disablepictureinpicture disableremoteplayback>
+              <source src="assets/video/upa-cajazeiras.mp4" type="video/mp4">
+            </video>
+            <span class="card__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>
+              Assistir com áudio
+            </span>
             <div class="card__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9.5C1.6 8 4 4.5 7.5 4.5c2 0 3.5 1 4.5 2.5 1-1.5 2.5-2.5 4.5-2.5C20 4.5 22.4 8 21 11.5 19 16.5 12 21 12 21z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg></div>
             <p class="card__tag">Saúde</p>
             <h3>UPA em Cajazeiras e ampliação do CER</h3>
