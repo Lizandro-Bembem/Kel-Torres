@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (event) => {
         cache.match(req).then((hit) => hit || fetch(req).then((res) => {
           if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
           return res;
-        }))
+        }).catch(() => Response.error()))
       )
     );
     return;
@@ -81,12 +81,16 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Páginas: rede primeiro (conteúdo sempre atualizado), cache como reserva offline
-  if (req.mode === 'navigate') {
+  // Página do site: rede primeiro (conteúdo sempre atualizado), cache como reserva offline.
+  // Só trata navegações para HTML — abrir o PDF ("Ler online") não pode sobrescrever a página.
+  const isPage = req.mode === 'navigate' && (req.headers.get('accept') || '').includes('text/html')
+    && !/\.(pdf|png|jpe?g|webmanifest)$/i.test(url.pathname);
+  if (isPage) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          const isHtml = (res.headers.get('content-type') || '').includes('text/html');
+          if (res.ok && isHtml) {
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put('./index.html', copy));
           }

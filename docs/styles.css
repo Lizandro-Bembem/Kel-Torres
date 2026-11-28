@@ -35,7 +35,7 @@ body{
   font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;
   -webkit-tap-highlight-color:transparent;
 }
-body.menu-open{overflow:hidden;touch-action:none}
+body.menu-open{overflow:hidden}
 a,button{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:6px}
 img{max-width:100%;display:block}
@@ -93,7 +93,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media (max-width:920px){
   .nav__toggle{display:block;z-index:2}
   .nav__links{
-    position:fixed;inset:0;flex-direction:column;justify-content:center;gap:26px;
+    position:fixed;inset:0;flex-direction:column;justify-content:center;justify-content:safe center;gap:26px;
+    padding:96px 20px 40px;overflow-y:auto;overscroll-behavior:contain;
     background:linear-gradient(160deg,var(--navy-950),var(--navy-800));
     opacity:0;pointer-events:none;transition:opacity .35s;
   }

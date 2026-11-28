@@ -92,6 +92,7 @@
     if (!card) return;
     card.addEventListener('click', () => { if (!v.dataset.fs) openFullscreen(v); });
     card.addEventListener('keydown', (e) => {
+      if (e.target !== card || v.dataset.fs) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFullscreen(v); }
     });
     v.addEventListener('webkitendfullscreen', () => backToBackground(v)); // saiu da tela cheia no iPhone
