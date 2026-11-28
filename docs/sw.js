@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 
@@ -14,9 +14,52 @@ const PRECACHE = [
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
+  './assets/icons/icon-maskable-192.png',
+  './assets/icons/icon-maskable-512.png',
   './assets/img/kel-torres.jpg',
+  './assets/video/upa-cajazeiras-poster.jpg',
+  './assets/video/upa-cajazeiras.mp4',
   './assets/docs/guia-homem-anti-feminicidio-kel-torres.pdf'
 ];
+
+// Entrega o vídeo do cache em partes (HTTP 206), como o Safari/iPhone exige para tocar.
+async function videoResponse(req) {
+  const cache = await caches.open(CACHE);
+  const path = new URL(req.url).pathname;
+  let cached = await cache.match(path, { ignoreSearch: true });
+  if (!cached) {
+    try {
+      const net = await fetch(path);
+      if (net.ok && net.status === 200) { await cache.put(path, net.clone()); cached = net; }
+      else return net;
+    } catch (_) { return Response.error(); }
+  }
+  const buf = await cached.arrayBuffer();
+  const size = buf.byteLength;
+  const type = cached.headers.get('content-type') || 'video/mp4';
+  const range = req.headers.get('range');
+  const m = range && /bytes=(\d*)-(\d*)/.exec(range);
+  if (!m) {
+    return new Response(buf, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } });
+  }
+  let start = m[1] === '' ? NaN : Number(m[1]);
+  let end = m[2] === '' ? NaN : Number(m[2]);
+  if (Number.isNaN(start)) { start = Math.max(0, size - end); end = size - 1; } // bytes=-N
+  if (Number.isNaN(end) || end >= size) end = size - 1;
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': type,
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
 
 // Mesma URL usada no <link> do index.html
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap';
@@ -62,9 +105,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Vídeos e requisições parciais (Range) vão direto para a rede:
-  // o Safari/iOS não reproduz vídeo servido inteiro a partir do cache.
-  if (req.headers.has('range') || req.destination === 'video' || url.pathname.endsWith('.mp4')) return;
+  // Vídeo do site: servido do cache, com suporte a Range (funciona offline e no iPhone)
+  if (url.origin === self.location.origin && url.pathname.endsWith('.mp4')) {
+    event.respondWith(videoResponse(req));
+    return;
+  }
+  if (req.headers.has('range')) return; // outras requisições parciais: rede
 
   // Google Fonts: cache-first (arquivos versionados pela própria URL)
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
