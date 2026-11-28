@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 

@@ -26,10 +26,15 @@
 
   --font-head:"Archivo", system-ui, sans-serif;
   --font-body:"Inter", system-ui, sans-serif;
+
+  /* Área segura do iPhone (relógio / Dynamic Island / barra inferior) */
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sar:env(safe-area-inset-right,0px);
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:var(--navy-950);scroll-behavior:smooth;scroll-padding-top:calc(84px + var(--sat));overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0;font-family:var(--font-body);color:var(--ink);background:var(--paper);
   font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;
@@ -69,9 +74,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 /* ---------- Nav ---------- */
 /* O fundo com blur fica num pseudo-elemento: backdrop-filter no próprio .nav
    criaria um "containing block" e prenderia o menu mobile (position:fixed) dentro da barra. */
-.nav{position:fixed;inset:0 0 auto;z-index:50;transition:padding .3s;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:padding .3s;padding:calc(18px + var(--sat)) 0 18px}
 .nav::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(6,19,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -15px rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
-.nav.is-scrolled{padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.nav.is-scrolled{padding:calc(10px + var(--sat)) 0 10px}
 .nav.is-scrolled::before{opacity:1}
 .brand,.nav__toggle{position:relative;z-index:2}
 .nav__inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -94,7 +99,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .nav__toggle{display:block;z-index:2}
   .nav__links{
     position:fixed;inset:0;flex-direction:column;justify-content:center;justify-content:safe center;gap:26px;
-    padding:96px 20px 40px;overflow-y:auto;overscroll-behavior:contain;
+    padding:calc(96px + var(--sat)) 20px calc(40px + var(--sab));overflow-y:auto;overscroll-behavior:contain;
     background:linear-gradient(160deg,var(--navy-950),var(--navy-800));
     opacity:0;pointer-events:none;transition:opacity .35s;
   }
@@ -107,7 +112,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 /* ---------- Hero ---------- */
 .hero{
-  position:relative;color:#fff;padding:150px 0 70px;overflow:hidden;
+  position:relative;color:#fff;padding:calc(150px + var(--sat)) 0 70px;overflow:hidden;
   background:radial-gradient(120% 90% at 85% 10%,var(--blue-600) 0%,var(--navy-800) 45%,var(--navy-950) 100%);
 }
 .hero__bg{position:absolute;inset:0;pointer-events:none}
@@ -176,7 +181,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .stats dd{margin:10px 0 0;color:var(--ink-2);font-size:.9rem;line-height:1.45}
 
 @media (max-width:920px){
-  .hero{padding-top:120px}
+  .hero{padding-top:calc(120px + var(--sat))}
   .hero__grid{grid-template-columns:1fr;gap:48px}
   .hero__media{width:min(380px,100%)}
   .badge-float{left:-10px}
@@ -377,7 +382,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .footer__copy{font-size:.8rem;opacity:.55;margin:18px 0 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);width:100%}
 
 /* To top */
-.to-top{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--navy-900);font-weight:900;font-size:1.2rem;box-shadow:var(--shadow);opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;z-index:40}
+.to-top{position:fixed;right:calc(18px + var(--sar));bottom:calc(18px + var(--sab));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--navy-900);font-weight:900;font-size:1.2rem;box-shadow:var(--shadow);opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;z-index:40}
 .to-top.is-visible{opacity:1;transform:none}
 
 /* Reveal animation */
