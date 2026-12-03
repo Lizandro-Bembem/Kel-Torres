@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 
@@ -116,7 +116,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.open(FONT_CACHE).then((cache) =>
-        cache.match(req).then((hit) => hit || fetch(req).then((res) => {
+        cache.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
           if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
           return res;
         }).catch(() => Response.error()))
@@ -143,6 +143,19 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((hit) => hit || Response.error()))
+    );
+    return;
+  }
+
+  // CSS/JS: rede primeiro — evita HTML novo com estilo/script antigo logo após um deploy
+  if (/\.(css|js)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || Response.error()))
     );
     return;
   }
