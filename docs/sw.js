@@ -1,6 +1,6 @@
 /* Service worker – Kel Torres
    Aumente VERSION sempre que alterar arquivos do site, para forçar a atualização do cache. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `kel-torres-${VERSION}`;
 const FONT_CACHE = 'kel-torres-fonts';
 
@@ -9,6 +9,8 @@ const PRECACHE = [
   './index.html',
   './styles.css',
   './script.js',
+  './download.js',
+  './guia.html',
   './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -19,7 +21,26 @@ const PRECACHE = [
   './assets/img/kel-torres.jpg',
   './assets/video/upa-cajazeiras-poster.jpg',
   './assets/video/upa-cajazeiras.mp4',
-  './assets/docs/guia-homem-anti-feminicidio-kel-torres.pdf'
+  './assets/docs/guia-homem-anti-feminicidio-kel-torres.pdf',
+  './assets/docs/guia/p01.jpg',
+  './assets/docs/guia/p02.jpg',
+  './assets/docs/guia/p03.jpg',
+  './assets/docs/guia/p04.jpg',
+  './assets/docs/guia/p05.jpg',
+  './assets/docs/guia/p06.jpg',
+  './assets/docs/guia/p07.jpg',
+  './assets/docs/guia/p08.jpg',
+  './assets/docs/guia/p09.jpg',
+  './assets/docs/guia/p10.jpg',
+  './assets/docs/guia/p11.jpg',
+  './assets/docs/guia/p12.jpg',
+  './assets/docs/guia/p13.jpg',
+  './assets/docs/guia/p14.jpg',
+  './assets/docs/guia/p15.jpg',
+  './assets/docs/guia/p16.jpg',
+  './assets/docs/guia/p17.jpg',
+  './assets/docs/guia/p18.jpg',
+  './assets/docs/guia/p19.jpg'
 ];
 
 // Entrega o vídeo do cache em partes (HTTP 206), como o Safari/iPhone exige para tocar.
@@ -138,11 +159,13 @@ self.addEventListener('fetch', (event) => {
           const isHtml = (res.headers.get('content-type') || '').includes('text/html');
           if (res.ok && isHtml) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+            caches.open(CACHE).then((c) => c.put(req, copy));
           }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((hit) => hit || Response.error()))
+        .catch(() => caches.match(req, { ignoreSearch: true })
+          .then((hit) => hit || caches.match('./index.html'))
+          .then((hit) => hit || Response.error()))
     );
     return;
   }
